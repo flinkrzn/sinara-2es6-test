@@ -1613,6 +1613,11 @@ const system=new Drive()
 let cabB=false,eb=0,detail='',cabButtons=[],valveButtons=[],lastHot=false,lastSlip=false
 const switchNames=['АКБ','ВК','ТП','БВ','МК','МВ','РЕВ','ОТП']
 function showCab(value){
+ survey=null
+ frame.frozen=false
+ const label=value?'Внешний вид':'Вернуться в кабину'
+ $('view').title=label
+ $('view').setAttribute('aria-label',label)
  inside=value;cab.visible=value;document.body.classList.toggle('inCab',value)
  hud()
 }
@@ -2022,7 +2027,8 @@ function showGeography(center=null,span=26000,profile=false){
 let survey=null
 const renderAt=()=>survey?.d??z
 function setSurvey(active){
- survey=active?{x:-25,d:Math.max(-1570,Math.min(450,z)),height:92}:null
+ showCab(!active)
+ if(active)survey={x:-25,d:Math.max(-1570,Math.min(450,z)),height:92}
  frame.frozen=false
  tip(active?'Камера · WASD, Q/E · Esc для выхода':'Камера машиниста')
 }
@@ -2479,7 +2485,7 @@ modal.oncancel=e=>{if(done)e.preventDefault()}
 $('panel').onclick=()=>menu('Оборудование','Отключение на стоянке сбрасывает последующие этапы.',true)
 $('pause').onclick=()=>{menu('Пауза',summary);btn(modal,'Ведомость вагонов',()=>gallery(assignment.train,audio,consist.slice(2)));btn(modal,'Схема путей',()=>showNetwork());btn(modal,'Географическая карта',()=>showGeography());btn(modal,'Графика',graphicsMenu);btn(modal,'Настройки звука',soundMenu);btn(modal,survey?'Камера машиниста':'Свободная камера',()=>{setSurvey(!survey);modal.close()})}
 $('help').onclick=()=>menu('Воскресенск — Рязань I','Нажимайте подсвеченные тумблеры слева направо. Нажмите на экран МПСУиД, БЛОК или ТЭД для подробностей. Контроллер вправо — тяга, влево — электротормоз. Переходите через ноль. В режиме «Авто ЭДТ» при невозможности возврата энергии используется реостат. При боксовании нажмите «Песок». Для смены кабины остановитесь и поставьте контроллер на ноль. Запустите электровоз и вызовите ДСП. Выполняйте задания над пультом. После смены кабины снова нажмите «Тяга +». КВТ — вспомогательный кран, I и II отпускают тормоз, III–VI повышают давление в тормозных цилиндрах. После сцепки включается поездной кран КМ. В манёврах самостоятельно снижайте скорость и остановитесь в указанной зоне. Удерживайте локомотив КВТ перед сменой кабины.<br><br>После прицепки выполните пробы на месте и на ходу. V снижает давление, IV удерживает его, II отпускает тормоза. VI — экстренное торможение.<br><br>После пробы на ходу кнопка ×1 ускоряет время до ×2, ×4, ×8 и ×16. Перед жёлтым или при отказе вернётся обычная скорость. ТП1 и ТП2 переключаются на ходу. При обоих опущенных тяга исчезает, позиция сохраняется. После подъёма тяга возвращается. ДСП открывает журнал вызовов.<br><br>Сигналы через 2 км. Промежуточные станции проходим без остановок. Игровые ограничения перед красным — 40 км/ч у жёлтого, 20 за 500 м и 5 за 100 м. Остановитесь за 10–50 м. Модель условная, не инструкция для машиниста.')
-$('view').onclick=()=>{showCab(!inside);tip(inside?'Кабина '+(cabB?'Б':'А'):'Внешний вид')}
+$('view').onclick=()=>{showCab(Boolean(survey)||!inside);tip(inside?'Кабина '+(cabB?'Б':'А'):'Внешний вид')}
 cab.visible=false
 const audio=new AudioManager()
 document.addEventListener('visibilitychange',()=>audio.updateMute(document.hidden))
